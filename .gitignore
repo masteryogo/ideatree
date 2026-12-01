@@ -1,5 +1,5 @@
-ideatree.exe
-ideatree
+/ideatree.exe
+/ideatree
 *.test
 dist/
 *.tgz

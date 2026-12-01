@@ -1,0 +1,30 @@
+{
+  "name": "@masteryogo/ideatree",
+  "version": "0.1.0",
+  "description": "Tree-based ideation tool for AI CLIs (MCP Server + Bubble Tea TUI Watch Mode)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masteryogo/ideatree.git"
+  },
+  "bin": {
+    "ideatree": "bin/ideatree.js"
+  },
+  "files": [
+    "bin/ideatree.js",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "optionalDependencies": {
+    "@masteryogo/ideatree-win32-x64": "0.1.0",
+    "@masteryogo/ideatree-darwin-arm64": "0.1.0",
+    "@masteryogo/ideatree-darwin-x64": "0.1.0",
+    "@masteryogo/ideatree-linux-x64": "0.1.0",
+    "@masteryogo/ideatree-linux-arm64": "0.1.0"
+  }
+}
