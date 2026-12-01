@@ -1,21 +1,37 @@
 # ideatree
 
-Ferramenta de ideacao em arvore no terminal no modelo **MCP Server + TUI Watch Mode** compartilhando `.ideas/tree.json` como fonte unica de verdade.
+**English** · [Português (Brasil)](https://github.com/masteryogo/ideatree/blob/main/README.pt-BR.md)
 
-```text
-[ AI CLI (Antigravity / Claude / Codex) ]
-          ▲  │ (MCP via stdio)
-          │  ▼
-     [ ideatree mcp ] ──(lock + replace atomico)──► [ .ideas/tree.json ] ◄──(fsnotify)── [ ideatree watch ]
-                                                             ▲                                     │
-                                                             └────(foco / aceite / poda / modo)────┘
-```
+[![npm version](https://img.shields.io/npm/v/%40masteryogo%2Fideatree?color=22C55E)](https://www.npmjs.com/package/@masteryogo/ideatree)
+[![Release](https://github.com/masteryogo/ideatree/actions/workflows/release.yml/badge.svg)](https://github.com/masteryogo/ideatree/actions/workflows/release.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/masteryogo/ideatree)
 
-## Instalacao rapida (via npm / npx — sem precisar de Go)
+**Tree-based ideation in the terminal** built on an **MCP Server + Watch-mode TUI** architecture sharing `.ideas/tree.json` as the single source of truth.
 
-### 1. Configurar o MCP Server (zero instalacao previa)
+Keep working inside your favorite coding agent (**Antigravity**, **Claude Code**, or **Codex**) while your tree of ideas, critiques, and decisions is maintained in `.ideas/tree.json` — and **optionally** inspect and manipulate everything live in a side-pane TUI, with no Go installation or repo clone required.
 
-Adicione no `mcp_config.json` da sua AI CLI (Antigravity, Claude Code ou Codex):
+![ideatree — MCP + TUI Watch Architecture](https://raw.githubusercontent.com/masteryogo/ideatree/main/docs/image.png)
+
+> **Opening the TUI is not required:** once the MCP server is connected, your coding agent automatically starts and stops `ideatree mcp` in the background. You can use the full tree, cognitive modes, unblock triggers, and `export_spec` purely from chat — and open `ideatree watch` only when you want a live visual view or keyboard shortcuts.
+
+## Why it exists
+
+Linear chats are great for direct answers, but terrible for real thinking: good insights get buried in scrollback and models agree too quickly. **ideatree** adds a structured thinking mechanic without replacing your coding agent:
+
+- **Tree thinking, not a flat list:** branch directions, prune weak paths, and shift focus without polluting context.
+- **Controlled friction modes:** switch between *Divergent*, *Devil's Advocate*, and *Convergent* depending on the stage of the idea.
+- **Live scratchpad:** decisions marked `accepted` stay pinned and compile into a clean `SPEC.md` with one command or shortcut.
+- **Zero lock-in:** your coding agent still handles the model, authentication, and codebase context; `ideatree` only handles the graph and UX.
+
+---
+
+## Quick install (via npm / npx)
+
+No Go toolchain or `git clone` needed. Prebuilt native binaries are delivered automatically via platform `optionalDependencies` (`win32-x64`, `darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`), with no `postinstall` script.
+
+### 1. Connect the MCP Server to your coding agent
+
+**Antigravity (CLI & App)** — add to `~/.gemini/config/mcp_config.json`:
 
 ```json
 {
@@ -29,93 +45,129 @@ Adicione no `mcp_config.json` da sua AI CLI (Antigravity, Claude Code ou Codex):
 }
 ```
 
-### 2. Abrir a TUI em modo Watch
+**Claude Code:**
 
-Direto via `npx`:
-
-```powershell
-npx @masteryogo/ideatree watch
+```bash
+claude mcp add ideatree -- npx -y @masteryogo/ideatree mcp
 ```
 
-Ou instale globalmente para abertura instantanea:
+**Codex CLI** — add to `~/.codex/config.toml`:
 
-```powershell
+```toml
+[mcp_servers.ideatree]
+command = "npx"
+args = ["-y", "@masteryogo/ideatree", "mcp"]
+```
+
+### 2. Open the TUI in Watch mode *(optional)*
+
+You **do not need** to open the TUI to use `ideatree` with your coding agent — the MCP server works standalone. Launch Watch mode whenever you want to inspect the tree live or prune/focus with the keyboard (even mid-session):
+
+Run directly with `npx` (zero pre-install):
+
+```bash
+npx -y @masteryogo/ideatree watch
+```
+
+Or install globally for instant startup:
+
+```bash
 npm install -g @masteryogo/ideatree
 ideatree watch
 ```
 
-> Os binarios nativos sao distribuidos via `optionalDependencies` por plataforma (`win32-x64`, `darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`) — sem `postinstall` e sem precisar do Go instalado.
+---
 
-## Uso basico
+## Workflow
 
-1. Em um painel do terminal (split do Windows Terminal ou tmux), abra o observador:
+**Chat-only (nothing to open in the terminal):**
+1. Open your coding agent in your project folder and ask it to start an `ideatree` session (e.g. *"use ideatree to explore ideas for X"*).
+2. The agent creates and updates `.ideas/tree.json` automatically (branching, switching cognitive modes, accepting/pruning nodes, and generating `SPEC.md`).
 
-```powershell
-ideatree watch
-```
+**With the Watch-mode TUI in a side pane *(optional)*:**
+1. Open a split pane in your terminal (Windows Terminal / tmux) in the project folder and run:
+   ```bash
+   ideatree watch
+   ```
+2. In the other pane, chat normally with your coding agent (or initialize a session manually):
+   ```bash
+   ideatree init "My new project" --summary "Initial context"
+   ```
+3. Navigate the tree in the TUI (`Enter` to switch focus, `a` to accept, `x` to prune, `m` to cycle modes) and keep chatting with the agent — it picks up the updated state automatically via `get_context()`.
+4. When scope is locked, press `e` in the TUI (or run `ideatree export` / ask for `export_spec` in chat) to compile accepted decisions into `SPEC.md`.
 
-2. No outro painel, converse normalmente com sua AI CLI conectada ao MCP `ideatree` — ou inicialize manualmente:
+---
 
-```powershell
-ideatree init "Meu novo projeto" --summary "Contexto inicial"
-```
+## Cognitive modes and unblock triggers
 
-3. Compile as decisoes aceitas para `SPEC.md` (via atalho `e` na TUI, tool `export_spec`, ou CLI):
-
-```powershell
-ideatree export
-```
-
-## Tools MCP
-
-| Tool | Descricao |
+| Mode | Posture applied to the coding agent |
 | :--- | :--- |
-| `init_session` | Cria `.ideas/tree.json` com o no raiz `n1` |
-| `get_context` | Retorna no ativo, caminho ate a raiz, filhos, scratchpad de aceitos e regras do modo atual |
-| `add_nodes` | Insere varios nos (`idea`, `decision`, `critique`, `question`) em lote |
-| `update_node` | Altera status (`open`, `accepted`, `pruned`), tipo, titulo ou resumo |
-| `set_active_node` | Move o foco ativo da sessao |
-| `set_mode` | Alterna modo (`divergent`, `devil_advocate`, `convergent`) e gatilhos (`invert_premise`, `cut_scope_80`, `premortem`, `first_principles`) |
-| `export_spec` | Gera `SPEC.md` a partir dos nos `accepted` (ignorando ramos `pruned`) |
+| `divergent` | Generates breadth (3–5 distinct branches per turn) and orthogonal alternatives without premature filtering |
+| `devil_advocate` | Attacks assumptions, hunts hidden complexity, and logs flaws as `critique` nodes before proposing solutions |
+| `convergent` | Cuts bloat, promotes settled decisions to `accepted`, prunes secondary paths, and prepares `SPEC.md` |
 
-> Todas as tools aceitam `project_dir` opcional para trabalhar em workspaces especificos quando o servidor MCP roda globalmente.
+Unblock triggers supported by `set_mode(mode, trigger)`:
+- `invert_premise` — assumes the active node's core premise is inverted/wrong and branches from there
+- `cut_scope_80` — cuts 80% of scope keeping only the core value
+- `premortem` — assumes failure in 6 months and logs concrete failure causes as `critique`
+- `first_principles` — reduces the problem to irreducible technical and user constraints
 
-## Atalhos da TUI (`ideatree watch`)
+---
 
-| Tecla | Acao |
+## MCP Tools
+
+| Tool | Description |
 | :--- | :--- |
-| `j` / `k` ou `↑` / `↓` | Navega pelos nos |
-| `g` / `G` | Vai para o primeiro / ultimo no |
-| `Enter` | Define o no selecionado como `active_node_id` |
-| `a` | Marca como `accepted` (promove ao Scratchpad) |
-| `x` | Poda o ramo (`pruned`) |
-| `o` | Reabre o no (`open`) |
-| `m` | Alterna o modo cognitivo (`Divergente` → `Advogado do Diabo` → `Convergente`) |
-| `e` | Exporta `SPEC.md` |
-| `r` | Recarrega manualmente do disco |
-| `q` | Sai da TUI |
+| `init_session` | Creates `.ideas/tree.json` with root node `n1` |
+| `get_context` | Returns active node, path to root, direct children, accepted scratchpad, and active mode directives |
+| `add_nodes` | Inserts multiple nodes (`idea`, `decision`, `critique`, `question`) in a single atomic call |
+| `update_node` | Updates status (`open`, `accepted`, `pruned`), type, title, or summary |
+| `set_active_node` | Moves session focus (`active_node_id`) |
+| `set_mode` | Switches cognitive mode and optionally fires an unblock trigger |
+| `export_spec` | Compiles `accepted` nodes (ignoring `pruned` subtrees), open risks, and discarded paths into `SPEC.md` |
 
-## Desenvolvimento e Release
+> All tools accept an optional `project_dir` parameter to target specific workspaces when the MCP server runs globally.
 
-Compilar localmente (requer Go):
+---
+
+## TUI Shortcuts (`ideatree watch`)
+
+| Key | Action |
+| :--- | :--- |
+| `j` / `k` or `↑` / `↓` | Navigate nodes |
+| `g` / `G` | Jump to first / last node |
+| `Enter` | Set selected node as `active_node_id` |
+| `a` | Mark as `accepted` (promote to Scratchpad) |
+| `x` | Prune branch (`pruned`) |
+| `o` | Reopen node (`open`) |
+| `m` | Cycle cognitive mode (`Divergent` → `Devil's Advocate` → `Convergent`) |
+| `e` | Export `SPEC.md` |
+| `r` | Reload manually from disk |
+| `q` | Quit TUI |
+
+---
+
+## Development & Release
+
+Build and test locally (requires Go):
 
 ```powershell
+go vet ./...
 go test -count=1 ./...
 go build -o ideatree.exe ./cmd/ideatree
 ```
 
-Gerar todos os pacotes npm localmente em `dist/npm/`:
+Build all npm packages locally into `dist/npm/`:
 
 ```powershell
 node scripts/build-npm-packages.mjs --version 0.1.0
 ```
 
-Publicar uma nova versao via GitHub Actions (`.github/workflows/release.yml`):
+Publish a new version via GitHub Actions (`.github/workflows/release.yml`):
 
-1. Configure `NPM_TOKEN` nos Secrets do repositorio `masteryogo/ideatree` (ou npm Trusted Publishing).
-2. Crie e envie uma tag semver:
-
-```powershell
-git tag v0.1.0
-git push origin v0.1.0
-```
+1. Configure the `NPM_TOKEN` repository secret with a **Granular Access Token** (`Read and write` + **Bypass 2FA** enabled).
+2. Create and push a semver tag:
+   ```powershell
+   git tag v0.1.1
+   git push origin v0.1.1
+   ```
