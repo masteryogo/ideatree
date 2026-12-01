@@ -1,0 +1,7 @@
+ideatree.exe
+ideatree
+*.test
+dist/
+*.tgz
+.ideas/*.lock
+.ideas/.*.tmp

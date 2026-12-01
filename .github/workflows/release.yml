@@ -1,0 +1,78 @@
+name: Release npm packages
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Semver version to publish (e.g. 0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Verify Go code and tests
+        run: |
+          go vet ./...
+          go test -count=1 ./...
+
+      - name: Resolve release version
+        id: ver
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            RAW="${{ inputs.version }}"
+          else
+            RAW="${GITHUB_REF_NAME}"
+          fi
+          VERSION="${RAW#v}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Publishing @masteryogo/ideatree@${VERSION}"
+
+      - name: Cross-compile Go binaries and stage npm packages
+        run: node scripts/build-npm-packages.mjs --version "${{ steps.ver.outputs.version }}"
+
+      - name: Publish platform packages first
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          PROVENANCE_FLAG=""
+          if [ "${{ github.event.repository.private }}" = "false" ]; then
+            PROVENANCE_FLAG="--provenance"
+          fi
+          for dir in dist/npm/platforms/*; do
+            echo "Publishing ${dir}..."
+            npm publish "$dir" --access public $PROVENANCE_FLAG
+          done
+
+      - name: Publish root @masteryogo/ideatree wrapper package
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          PROVENANCE_FLAG=""
+          if [ "${{ github.event.repository.private }}" = "false" ]; then
+            PROVENANCE_FLAG="--provenance"
+          fi
+          npm publish dist/npm/ideatree --access public $PROVENANCE_FLAG
